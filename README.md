@@ -17,7 +17,13 @@ Repo ini awam, jadi **tiada data staf dalam kod**. Senarai staf dimuat naik teru
 
 Next.js (Vercel) · Postgres (Neon) · face-api (TensorFlow.js) dalam pelayar · semakan jarak dan wajah di pelayan.
 
-## Pasang
+## Pasang di Vercel
+
+1. Vercel → projek `hadirtemai` → **Storage** → **Create Database** → **Neon** (percuma) → sambung ke projek. Ini menambah `DATABASE_URL`.
+2. Pastikan pembolehubah `SESSION_SECRET`, `ADMIN_IDS` dan `SETUP_TOKEN` ada (Settings → Environment Variables), kemudian *Redeploy*.
+3. Buka `https://<laman-anda>/setup`, masukkan `SETUP_TOKEN` dan muat naik fail Excel senarai staf. Jadual pangkalan data dicipta secara automatik. Halaman ini berfungsi sekali sahaja.
+
+## Pasang secara lokal
 
 ```bash
 cp .env.example .env.local   # isi DATABASE_URL, SESSION_SECRET, ADMIN_IDS

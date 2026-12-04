@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { sql } from '@/lib/db';
+import { sql, ensureSchema } from '@/lib/db';
 import { COOKIE, isAdminId, signSession } from '@/lib/session';
 
 const MAX_FAILS = 5;
@@ -14,6 +14,7 @@ export async function POST(req: Request) {
   const fail = (msg = 'ID atau kata laluan salah.', status = 401) => NextResponse.json({ error: msg }, { status });
 
   if (!/^\d{2}$/.test(id) || !/^\d{4}$/.test(password)) return fail();
+  await ensureSchema();
   const [staff] = await sql<{ id: string; name: string; pw_hash: string; active: boolean; failed_logins: number; locked_until: Date | null }[]>`
     SELECT id, name, pw_hash, active, failed_logins, locked_until FROM staff WHERE id = ${id}`;
   if (!staff || !staff.active) return fail();
