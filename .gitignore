@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env
+.env*.local
+.vercel
+public/models/
+# Never commit staff data
+*.xlsx
+*.xls
+*.csv
+next-env.d.ts
+*.tsbuildinfo
