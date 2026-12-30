@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { sql, getSchool } from '@/lib/db';
 import { apiSession } from '@/lib/auth';
-import { verifyLocation, malaysiaDateTime, isEarlyLeave, goHomeTime, isLate } from '@/lib/rules.mjs';
+import { verifyLocation, malaysiaDateTime, isEarlyLeave, goHomeTime, isLate, scheduleFor } from '@/lib/rules.mjs';
 import { DEVICE_COOKIE, deviceId, setDeviceCookie } from '@/lib/device';
 
 export async function POST(req: Request) {
@@ -34,12 +34,13 @@ export async function POST(req: Request) {
   }
 
   const school = await getSchool();
+  const sched = scheduleFor(school, s.id);   // this staff member's late / going-home times (null = no rule)
   // Leaving before the day's going-home time needs a reason.
   let earlyReason: string | null = null;
-  if (type === 'out' && isEarlyLeave(time, weekday, school.goHome)) {
+  if (type === 'out' && sched.goHome && isEarlyLeave(time, weekday, sched.goHome)) {
     earlyReason = String(body.earlyReason ?? '').trim().replace(/\s+/g, ' ');
     if (earlyReason.length < 3 || earlyReason.length > 300) {
-      return reply({ error: `Waktu pulang hari ini ${goHomeTime(weekday, school.goHome)}. Tulis sebab untuk keluar awal.`, code: 'EARLY_REASON', goHome: goHomeTime(weekday, school.goHome) }, 422);
+      return reply({ error: `Waktu pulang hari ini ${goHomeTime(weekday, sched.goHome)}. Tulis sebab untuk keluar awal.`, code: 'EARLY_REASON', goHome: goHomeTime(weekday, sched.goHome) }, 422);
     }
   }
   const check = verifyLocation({ school, lat: Number(body.lat), lng: Number(body.lng), accuracy: Number(body.accuracy) });
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
   if (type === 'in') {
     try {
       const rows = await sql`INSERT INTO attendance (staff_id, day, in_at, in_lat, in_lng, in_accuracy_m, in_distance_m, in_device, in_late)
-        VALUES (${s.id}, ${day}, ${now}, ${lat}, ${lng}, ${acc}, ${distanceM}, ${dev.id}, ${isLate(time, school.lateFrom)})
+        VALUES (${s.id}, ${day}, ${now}, ${lat}, ${lng}, ${acc}, ${distanceM}, ${dev.id}, ${!!sched.lateFrom && isLate(time, sched.lateFrom)})
         ON CONFLICT (staff_id, day) DO NOTHING RETURNING id`;
       if (!rows.length) return reply({ error: 'Anda sudah daftar masuk hari ini.' }, 409);
     } catch (e) {

@@ -35,7 +35,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <AppShell session={s} active="admin">
       <div className="page-head">
-        <div><h1>Dashboard Admin</h1><p className="muted">{label} · Lewat mulai {school.lateFrom}</p></div>
+        <div><h1>Dashboard Admin</h1><p className="muted">{label} · Lewat mulai {school.lateFrom}{school.groups.length ? ' (waktu khas untuk sesetengah ID)' : ''}</p></div>
         <div className="row wrap" style={{ gap: 8 }}>
           <DateNav type="date" param="tarikh" value={day} prev={shift(day, -1)} next={shift(day, 1)} today={today} />
           <a className="btn btn-primary btn-sm" href={`/api/admin/export?from=${day}&to=${day}`}><Download size={16} /> CSV</a>

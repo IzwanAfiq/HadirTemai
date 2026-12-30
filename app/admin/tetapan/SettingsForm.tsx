@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { MapPin, Clock, House, Save, Crosshair, Loader2, CircleCheck, CircleAlert } from 'lucide-react';
-import type { School } from '@/lib/db';
+import { MapPin, Clock, House, Save, Crosshair, Loader2, CircleCheck, CircleAlert, Users, Plus, Trash2 } from 'lucide-react';
+import type { School, StaffGroup } from '@/lib/db';
 
 const DAYS = [['1', 'Isnin'], ['2', 'Selasa'], ['3', 'Rabu'], ['4', 'Khamis'], ['5', 'Jumaat']] as const;
 
@@ -48,6 +48,39 @@ export default function SettingsForm({ school }: { school: School }) {
               <input className="input" type="time" value={v.goHome[d] ?? ''} onChange={(e) => setV({ ...v, goHome: { ...v.goHome, [d]: e.target.value } })} />
             </div>
           ))}
+        </div>
+      </section>
+      <section className="card" style={{ gridColumn: '1 / -1' }}>
+        <div className="card-head"><span className="icon-box"><Users size={20} /></span><div><h2>Waktu khas mengikut ID</h2><p className="muted small">Staf dalam kumpulan ini guna masa sendiri. Staf lain guna masa di atas.</p></div></div>
+        <div className="stack" style={{ gap: 14 }}>
+          {v.groups.map((g, i) => {
+            const upd = (patch: Partial<StaffGroup>) => setV({ ...v, groups: v.groups.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+            return (
+              <div key={i} style={{ border: '1px solid var(--border)', borderRadius: 14, padding: 14 }}>
+                <div className="form-grid two">
+                  <div className="field"><label className="label">Nama kumpulan</label><input className="input" value={g.name} onChange={(e) => upd({ name: e.target.value })} /></div>
+                  <div className="field"><label className="label">ID staf</label><input className="input" value={g.ids} onChange={(e) => upd({ ids: e.target.value })} placeholder="cth: 01, 18-21, 24-28" /></div>
+                </div>
+                <label className="row" style={{ gap: 8, marginTop: 12, fontSize: 14, fontWeight: 600 }}>
+                  <input type="checkbox" checked={!!g.noTimes} onChange={(e) => upd(e.target.checked ? { noTimes: true } : { noTimes: false, lateFrom: g.lateFrom || v.lateFrom, goHome: g.goHome || { ...v.goHome } })} />
+                  Tiada waktu (tidak ditanda Lewat atau Leave early)
+                </label>
+                {!g.noTimes && (
+                  <div className="form-grid five" style={{ marginTop: 12 }}>
+                    <div className="field" style={{ marginTop: 0 }}><label className="label small">Lewat mulai</label><input className="input" type="time" value={g.lateFrom ?? ''} onChange={(e) => upd({ lateFrom: e.target.value })} /></div>
+                    {DAYS.map(([d, name]) => (
+                      <div className="field" key={d} style={{ marginTop: 0 }}>
+                        <label className="label small">Pulang {name}</label>
+                        <input className="input" type="time" value={g.goHome?.[d] ?? ''} onChange={(e) => upd({ goHome: { ...(g.goHome ?? {}), [d]: e.target.value } })} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: 10 }} onClick={() => setV({ ...v, groups: v.groups.filter((_, j) => j !== i) })}><Trash2 size={15} /> Buang kumpulan</button>
+              </div>
+            );
+          })}
+          <div><button type="button" className="btn btn-outline btn-sm" onClick={() => setV({ ...v, groups: [...v.groups, { name: 'Kumpulan baharu', ids: '', lateFrom: v.lateFrom, goHome: { ...v.goHome } }] })}><Plus size={15} /> Tambah kumpulan</button></div>
         </div>
       </section>
       <div style={{ gridColumn: '1 / -1' }} className="stack">

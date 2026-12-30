@@ -10,3 +10,6 @@ export function isEarlyLeave(time: string, weekday: number, goHome?: GoHome): bo
 export function verifyLocation(args: {
   school: { lat: number; lng: number; radiusM: number }; lat: number; lng: number; accuracy: number;
 }): { ok: boolean; error?: string; distanceM?: number };
+export function parseIds(text: string): Set<number>;
+export type StaffGroup = { name?: string; ids: string; noTimes?: boolean; lateFrom?: string; goHome?: GoHome };
+export function scheduleFor(school: { lateFrom: string; goHome: GoHome; groups?: StaffGroup[] }, staffId: string): { lateFrom: string | null; goHome: GoHome | null; group: string | null };

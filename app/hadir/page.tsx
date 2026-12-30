@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { Sunrise, Sun, Moon, Clock, House, LogIn, LogOut, CircleCheck, CalendarOff, CalendarDays } from 'lucide-react';
 import { requireSession } from '@/lib/auth';
 import { sql, getSchool } from '@/lib/db';
-import { malaysiaDateTime, isLate, goHomeTime } from '@/lib/rules.mjs';
+import { malaysiaDateTime, isLate, goHomeTime, scheduleFor } from '@/lib/rules.mjs';
 import { staffDays, weekRange, cellCode } from '@/lib/report';
 import { shortName } from '@/lib/names';
 import AppShell from '@/components/AppShell';
@@ -17,6 +17,7 @@ const WD = ['', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Aha'];
 export default async function Page() {
   const s = await requireSession();
   const school = await getSchool();
+  const sched = scheduleFor(school, s.id);
   const [staff] = await sql`SELECT 1 FROM staff WHERE id = ${s.id} AND active`;
   if (!staff) redirect('/login');
   const now = malaysiaDateTime();
@@ -24,10 +25,10 @@ export default async function Page() {
     SELECT in_at, out_at, absent_reason, absent_place, absent_time, out_early_reason, in_late FROM attendance WHERE staff_id = ${s.id} AND day = ${now.day}`;
   const inTime = att?.in_at ? malaysiaDateTime(att.in_at).time : null;
   const outTime = att?.out_at ? malaysiaDateTime(att.out_at).time : null;
-  const late = !!inTime && (att?.in_late ?? isLate(inTime, school.lateFrom));
+  const late = !!inTime && (att?.in_late ?? (!!sched.lateFrom && isLate(inTime, sched.lateFrom)));
   const early = !!outTime && !!att?.out_early_reason;
   const absent = att?.absent_reason ?? null;
-  const goHome = goHomeTime(now.weekday, school.goHome);
+  const goHome = sched.goHome ? goHomeTime(now.weekday, sched.goHome) : null;
   const hour = Number(now.time.slice(0, 2));
   const [greet, GreetIcon] = hour < 12 ? ['Selamat pagi', Sunrise] : hour < 15 ? ['Selamat tengah hari', Sun] : hour < 19 ? ['Selamat petang', Sun] : ['Selamat malam', Moon];
   const dateLabel = new Intl.DateTimeFormat('ms-MY', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
@@ -80,7 +81,7 @@ export default async function Page() {
           <LiveClock initial={now.time + ':00'} />
           <div className="date">{dateLabel}</div>
           <div className="chips">
-            <span className="chip"><Clock size={14} /> Lewat mulai {school.lateFrom}</span>
+            {sched.lateFrom && <span className="chip"><Clock size={14} /> Lewat mulai {sched.lateFrom}</span>}
             {goHome && <span className="chip"><House size={14} /> Pulang {goHome}</span>}
           </div>
         </section>
@@ -91,7 +92,7 @@ export default async function Page() {
               <div className="time-tile">
                 <div className="t-label"><LogIn size={14} /> Masuk</div>
                 <div className={`t-value${inTime ? '' : ' empty'}`}>{inTime ?? '--:--'}</div>
-                {inTime && <span className={`badge ${late ? 'LEWAT' : 'HADIR'}`}>{late ? 'Lewat' : 'Tepat masa'}</span>}
+                {inTime && <span className={`badge ${late ? 'LEWAT' : 'HADIR'}`}>{late ? 'Lewat' : sched.lateFrom ? 'Tepat masa' : 'Hadir'}</span>}
               </div>
               <div className="time-tile">
                 <div className="t-label"><LogOut size={14} /> Keluar</div>

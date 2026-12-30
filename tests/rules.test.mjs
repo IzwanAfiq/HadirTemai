@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceMeters, verifyLocation, malaysiaDateTime, isLate, isEarlyLeave, goHomeTime, weekdayOf } from '../lib/rules.mjs';
+import { distanceMeters, verifyLocation, malaysiaDateTime, isLate, isEarlyLeave, goHomeTime, weekdayOf, parseIds, scheduleFor } from '../lib/rules.mjs';
 
 const school = { lat: 3.542205, lng: 103.224966, radiusM: 1000 };
 // 1 degree of latitude ≈ 111.2 km
@@ -46,4 +46,22 @@ test('going-home times and leaving early', () => {
   assert.equal(isEarlyLeave('11:30', 5), true);
   assert.equal(isEarlyLeave('11:35', 5), false);
   assert.equal(isEarlyLeave('09:00', 6), false); // Saturday: no going-home time
+});
+
+test('ID lists and special time groups', () => {
+  assert.deepEqual([...parseIds('01, 18-21,24-28')], [1, 18, 19, 20, 21, 24, 25, 26, 27, 28]);
+  assert.deepEqual([...parseIds('22-23, x, 5')], [22, 23, 5]);
+  const all = (t) => ({ 1: t, 2: t, 3: t, 4: t, 5: t });
+  const school = {
+    lateFrom: '07:26', goHome: { 1: '13:35', 2: '13:35', 3: '13:05', 4: '13:35', 5: '11:35' },
+    groups: [{ name: 'A', ids: '01,18-21,24-28', lateFrom: '07:50', goHome: all('17:00') }, { name: 'B', ids: '22-23', noTimes: true }],
+  };
+  assert.deepEqual(scheduleFor(school, '05'), { lateFrom: '07:26', goHome: school.goHome, group: null });
+  const a = scheduleFor(school, '01');
+  assert.equal(a.lateFrom, '07:50'); assert.equal(goHomeTime(5, a.goHome), '17:00');
+  assert.equal(isLate('07:49', a.lateFrom), false); assert.equal(isLate('07:50', a.lateFrom), true);
+  assert.equal(isEarlyLeave('16:59', 3, a.goHome), true); assert.equal(isEarlyLeave('17:00', 3, a.goHome), false);
+  assert.equal(scheduleFor(school, '19').group, 'A');
+  assert.deepEqual(scheduleFor(school, '22'), { lateFrom: null, goHome: null, group: 'B' });
+  assert.equal(scheduleFor(school, '17').group, null);
 });
