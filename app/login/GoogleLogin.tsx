@@ -26,7 +26,7 @@ export default function GoogleLogin({ clientId }: { clientId: string }) {
       const g = (window as unknown as { google?: GoogleId }).google;
       if (!g || !btn.current) return;
       g.accounts.id.initialize({ client_id: clientId, callback: onCredential });
-      g.accounts.id.renderButton(btn.current, { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill', width: 280, locale: 'ms' });
+      g.accounts.id.renderButton(btn.current, { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill', width: 300, locale: 'ms' });
     };
     const existing = document.getElementById('gsi-script');
     if (existing) { init(); return; }
@@ -36,12 +36,12 @@ export default function GoogleLogin({ clientId }: { clientId: string }) {
     document.head.appendChild(s);
   }, [clientId]);
 
-  if (!clientId) return <div className="msg err">Log masuk Google belum disediakan (GOOGLE_CLIENT_ID).</div>;
+  if (!clientId) return <div className="alert alert-err">Log masuk Google belum disediakan (GOOGLE_CLIENT_ID).</div>;
   return (
-    <div style={{ marginTop: 16 }}>
+    <div className="stack" style={{ gap: 12 }}>
       <div ref={btn} style={{ display: 'flex', justifyContent: 'center', minHeight: 44 }} />
-      {busy && <div className="msg info">Sila tunggu…</div>}
-      {error && <div className="msg err">{error}</div>}
+      {busy && <div className="alert alert-info">Sila tunggu…</div>}
+      {error && <div className="alert alert-err">{error}</div>}
     </div>
   );
 }

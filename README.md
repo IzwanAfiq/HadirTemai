@@ -6,9 +6,12 @@ Sistem kehadiran guru dan kakitangan SK Temai. Staf log masuk dengan **akaun Goo
 
 - **Log masuk:** butang *Log masuk dengan Google*. Tiada kata laluan. Hanya akaun Google yang didaftarkan oleh admin boleh masuk.
 - **Setiap hari:** tekan *Daftar masuk* / *Daftar keluar*. Sistem semak lokasi telefon (≤ 1 km dari sekolah).
+- **Lewat:** daftar masuk pada atau selepas **07:26** dikira lewat.
+- **Waktu pulang:** Isnin, Selasa, Khamis **13:35** · Rabu **13:05** · Jumaat **11:35**. Daftar keluar sebelum masa ini memerlukan sebab dan ditanda **Leave early**. Semua masa boleh diubah di *Dashboard Admin → Tetapan*. Status lewat dan Leave early disimpan semasa daftar masuk/keluar, jadi menukar masa kemudian tidak mengubah rekod lama.
 - **Satu telefon, satu guru sehari:** telefon yang sudah digunakan untuk daftar masuk seorang guru tidak boleh digunakan untuk daftar masuk guru lain pada hari yang sama.
 - **Tidak hadir:** tekan *Tidak hadir hari ini* dan tulis sebab. Tidak perlu berada di sekolah. Boleh dibatalkan jika guru datang juga.
-- **Admin** (ID dalam `ADMIN_IDS`): kehadiran harian (Hadir / Lewat / Tidak hadir + sebab / Tiada rekod), muat turun CSV, akaun Google setiap staf, lokasi/jarak/masa lewat, muat naik senarai staf.
+- **Admin** (ID dalam `ADMIN_IDS`): *Harian* (Hadir / Lewat / Tidak hadir / Tiada rekod / Leave early), *Bulanan* (jadual sebulan untuk semua staf dengan jumlah), muat turun CSV harian atau bulanan, akaun Google setiap staf, lokasi/jarak/masa lewat/waktu pulang, muat naik senarai staf.
+- **Profil:** maklumat akaun dan ringkasan kehadiran bulan ini.
 
 ## Data peribadi
 
@@ -19,7 +22,7 @@ Repo ini awam, jadi **tiada data staf dalam kod**. Fail Excel hanya perlu lajur 
 1. **Pangkalan data:** Vercel → projek `hadirtemai` → **Storage** → **Create Database** → **Neon** (percuma, rantau Singapura) → sambung ke projek. Ini menambah `DATABASE_URL`. Jadual dicipta secara automatik.
 2. **Google:** Google Cloud Console → *APIs & Services* → *Credentials* → *Create credentials* → *OAuth client ID* → jenis *Web application*. Di *Authorized JavaScript origins* tambah `https://hadirtemai.vercel.app`. Salin *Client ID* ke pembolehubah `GOOGLE_CLIENT_ID` di Vercel.
 3. Pastikan `SESSION_SECRET`, `ADMIN_IDS`, `SETUP_TOKEN` dan `GOOGLE_CLIENT_ID` ada (Settings → Environment Variables), kemudian *Redeploy*.
-4. Buka `https://hadirtemai.vercel.app/setup`: masukkan `SETUP_TOKEN`, fail Excel senarai staf, ID admin anda dan akaun Google anda. Halaman ini berfungsi sekali sahaja.
+4. Buka `https://hadirtemai.vercel.app/setup`: masukkan `SETUP_TOKEN`, fail Excel senarai staf, ID admin anda dan akaun Google anda. Halaman ini berfungsi sekali sahaja. Untuk mula semula, guna *Set semula semua data* di halaman yang sama (perlu `SETUP_TOKEN` dan taip PADAM); ini memadam semua staf dan rekod kehadiran.
 5. Log masuk, buka **Admin → Staf** dan masukkan akaun Google setiap staf.
 
 ## Pasang secara lokal

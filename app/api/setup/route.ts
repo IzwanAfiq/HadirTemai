@@ -1,17 +1,10 @@
 import { NextResponse } from 'next/server';
-import { timingSafeEqual } from 'node:crypto';
 import { sql, ensureSchema } from '@/lib/db';
 import { importStaff } from '@/lib/import-staff';
 import { isAdminId } from '@/lib/session';
+import { tokenOk } from '@/lib/setup-token';
 
 export const runtime = 'nodejs';
-
-const tokenOk = (given: string) => {
-  const expected = process.env.SETUP_TOKEN ?? '';
-  if (expected.length < 12) return false;
-  const a = Buffer.from(given), b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-};
 
 // One-time first setup: upload the staff list before anyone can log in.
 // Only works while there are no staff and with the SETUP_TOKEN env value.

@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS attendance (
   in_accuracy_m   DOUBLE PRECISION,
   in_distance_m   DOUBLE PRECISION,
   in_device       TEXT,                        -- phone that checked in
+  in_late         BOOLEAN,                     -- late by the rule in force at check-in
   absent_reason   TEXT,                        -- set when the teacher reports absence
   absent_at       TIMESTAMPTZ,
   out_at          TIMESTAMPTZ,
@@ -24,6 +25,7 @@ CREATE TABLE IF NOT EXISTS attendance (
   out_lng         DOUBLE PRECISION,
   out_accuracy_m  DOUBLE PRECISION,
   out_distance_m  DOUBLE PRECISION,
+  out_early_reason TEXT,                       -- reason for leaving before going-home time
   out_face_dist   DOUBLE PRECISION,
   UNIQUE (staff_id, day)
 );
@@ -42,6 +44,8 @@ ALTER TABLE attendance DROP COLUMN IF EXISTS out_photo;
 ALTER TABLE attendance ADD COLUMN IF NOT EXISTS in_device TEXT;
 ALTER TABLE attendance ADD COLUMN IF NOT EXISTS absent_reason TEXT;
 ALTER TABLE attendance ADD COLUMN IF NOT EXISTS absent_at TIMESTAMPTZ;
+ALTER TABLE attendance ADD COLUMN IF NOT EXISTS out_early_reason TEXT;
+ALTER TABLE attendance ADD COLUMN IF NOT EXISTS in_late BOOLEAN;
 CREATE UNIQUE INDEX IF NOT EXISTS staff_email_key ON staff (email);
 -- One check-in per phone per day
 CREATE UNIQUE INDEX IF NOT EXISTS attendance_day_device_key ON attendance (day, in_device);
@@ -51,5 +55,5 @@ CREATE TABLE IF NOT EXISTS settings (
   value JSONB NOT NULL
 );
 INSERT INTO settings (key, value) VALUES
-  ('school', '{"name":"SK Temai","lat":3.542205,"lng":103.224966,"radiusM":1000,"lateAfter":"07:30"}')
+  ('school', '{"name":"SK Temai","lat":3.542205,"lng":103.224966,"radiusM":1000,"lateFrom":"07:26","goHome":{"1":"13:35","2":"13:35","3":"13:05","4":"13:35","5":"11:35"}}')
 ON CONFLICT (key) DO NOTHING;

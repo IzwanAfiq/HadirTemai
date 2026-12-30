@@ -1,7 +1,9 @@
+import { Users, Upload, Mail } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import TopBar from '@/components/TopBar';
-import AdminNav from '@/components/AdminNav';
+import { initials } from '@/lib/names';
+import AppShell from '@/components/AppShell';
+import AdminTabs from '@/components/AdminTabs';
 import { EmailCell, ImportForm } from './client';
 
 export const dynamic = 'force-dynamic';
@@ -12,32 +14,37 @@ export default async function StaffPage() {
     SELECT id, name, category, email FROM staff WHERE active ORDER BY id`;
   const missing = staff.filter((r) => !r.email).length;
   return (
-    <>
-      <TopBar session={s} />
-      <div className="wrap wide">
-        <AdminNav />
-        <div className="card table-scroll">
-          <h2>Staf ({staff.length})</h2>
-          <p className="muted">Masukkan akaun Google setiap staf (DELIMa atau Gmail). Staf log masuk dengan akaun ini; tiada kata laluan.
-            {missing > 0 && <b> {missing} staf belum ada e-mel.</b>}</p>
-          <table>
-            <thead><tr><th>ID</th><th>Nama</th><th>Kategori</th><th style={{ minWidth: 260 }}>Akaun Google</th></tr></thead>
-            <tbody>
-              {staff.map((r) => (
-                <tr key={r.id}>
-                  <td>{r.id}</td><td>{r.name}</td><td className="muted">{r.category}</td>
-                  <td><EmailCell id={r.id} email={r.email ?? ''} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="card">
-          <h2>Muat naik semula senarai staf</h2>
-          <p className="muted">Fail Excel dengan lajur bertajuk NAMA. ID diberi mengikut susunan (01, 02, …). Hanya nama dan kategori disimpan; lajur lain (cth: No. K/P, no. telefon) diabaikan. E-mel dan rekod kehadiran dikekalkan.</p>
+    <AppShell session={s} active="admin">
+      <div className="page-head"><div><h1>Staf</h1><p className="muted">{staff.length} staf · {missing ? `${missing} belum ada akaun Google` : 'semua ada akaun Google'}</p></div></div>
+      <AdminTabs active="staf" />
+      <div className="stack">
+        <section className="card flush">
+          <div className="card-head" style={{ padding: '16px 16px 0' }}>
+            <span className="icon-box"><Mail size={20} /></span>
+            <div><h2>Akaun Google staf</h2><p className="muted small">Staf log masuk dengan akaun ini (DELIMa atau Gmail). Tiada kata laluan.</p></div>
+          </div>
+          <div className="list-cards">
+            {staff.map((r) => (
+              <div className="list-card" key={r.id} style={{ flexWrap: 'wrap' }}>
+                <span className="avatar" style={{ width: 36, height: 36, fontSize: 12 }}>{initials(r.name)}</span>
+                <div className="meta" style={{ minWidth: 180 }}>
+                  <b>{r.name}</b>
+                  <div className="times"><span>ID {r.id}</span><span>{r.category}</span></div>
+                </div>
+                <div style={{ flex: '1 1 300px' }}><EmailCell id={r.id} email={r.email ?? ''} /></div>
+              </div>
+            ))}
+            {staff.length === 0 && <div className="empty"><Users size={28} /><p>Tiada staf lagi.</p></div>}
+          </div>
+        </section>
+        <section className="card">
+          <div className="card-head">
+            <span className="icon-box"><Upload size={20} /></span>
+            <div><h2>Muat naik semula senarai staf</h2><p className="muted small">Fail Excel dengan lajur bertajuk NAMA. ID diberi mengikut susunan (01, 02, …). Lajur lain diabaikan. E-mel dan rekod kehadiran dikekalkan.</p></div>
+          </div>
           <ImportForm />
-        </div>
+        </section>
       </div>
-    </>
+    </AppShell>
   );
 }
