@@ -1,11 +1,11 @@
 # HadirTemai
 
-Sistem kehadiran guru dan kakitangan SK Temai. Staf log masuk dengan **akaun Google** dan daftar masuk/keluar dari telefon dengan **semakan lokasi GPS** (mesti dalam 1 km dari sekolah).
+Sistem kehadiran guru dan kakitangan SK Temai. Staf log masuk dengan **akaun Google** dan daftar masuk/keluar dari telefon dengan **semakan lokasi GPS** (mesti dalam jarak yang ditetapkan dari sekolah, kini 500 m).
 
 ## Cara guna
 
 - **Log masuk:** butang *Log masuk dengan Google*. Tiada kata laluan. Hanya akaun Google yang didaftarkan oleh admin boleh masuk.
-- **Setiap hari:** tekan *Daftar masuk* / *Daftar keluar*. Sistem semak lokasi telefon (≤ 1 km dari sekolah).
+- **Setiap hari:** tekan *Daftar masuk* / *Daftar keluar*. Sistem semak lokasi telefon (dalam jarak yang ditetapkan di *Tetapan*, lalai 500 m).
 - **Lewat:** daftar masuk pada atau selepas **07:26** dikira lewat.
 - **Waktu pulang:** Isnin, Selasa, Khamis **13:35** · Rabu **13:05** · Jumaat **11:35**. Daftar keluar sebelum masa ini memerlukan sebab dan ditanda **Leave early**. Semua masa boleh diubah di *Dashboard Admin → Tetapan*. Status lewat dan Leave early disimpan semasa daftar masuk/keluar, jadi menukar masa kemudian tidak mengubah rekod lama.
 - **Satu telefon, satu guru sehari:** telefon yang sudah digunakan untuk daftar masuk seorang guru tidak boleh digunakan untuk daftar masuk guru lain pada hari yang sama.

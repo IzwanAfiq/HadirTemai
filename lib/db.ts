@@ -20,7 +20,7 @@ export type School = {
 };
 
 export const DEFAULT_SCHOOL: School = {
-  name: 'SK Temai', lat: 3.542205, lng: 103.224966, radiusM: 1000,
+  name: 'SK Temai', lat: 3.542205, lng: 103.224966, radiusM: 500,
   lateFrom: '07:26', goHome: { '1': '13:35', '2': '13:35', '3': '13:05', '4': '13:35', '5': '11:35' },
 };
 

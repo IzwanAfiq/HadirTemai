@@ -63,6 +63,6 @@ CREATE TABLE IF NOT EXISTS settings (
   value JSONB NOT NULL
 );
 INSERT INTO settings (key, value) VALUES
-  ('school', '{"name":"SK Temai","lat":3.542205,"lng":103.224966,"radiusM":1000,"lateFrom":"07:26","goHome":{"1":"13:35","2":"13:35","3":"13:05","4":"13:35","5":"11:35"}}')
+  ('school', '{"name":"SK Temai","lat":3.542205,"lng":103.224966,"radiusM":500,"lateFrom":"07:26","goHome":{"1":"13:35","2":"13:35","3":"13:05","4":"13:35","5":"11:35"}}')
 ON CONFLICT (key) DO NOTHING;
 `;
