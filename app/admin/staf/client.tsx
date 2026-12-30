@@ -1,11 +1,15 @@
 'use client';
 import { useState } from 'react';
 
+const post = (body: object) =>
+  fetch('/api/admin/staff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
 export function ImportForm() {
   const [msg, setMsg] = useState<{ kind: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!confirm('Muat naik senarai baharu? ID diberi semula mengikut susunan dalam fail.')) return;
     setBusy(true); setMsg(null);
     const res = await fetch('/api/admin/import', { method: 'POST', body: new FormData(e.currentTarget) });
     const data = await res.json().catch(() => ({}));
@@ -22,16 +26,25 @@ export function ImportForm() {
   );
 }
 
-export function StaffActions({ id, registered, locked }: { id: string; registered: boolean; locked: boolean }) {
-  async function act(action: string, confirmText: string) {
-    if (!confirm(confirmText)) return;
-    const res = await fetch('/api/admin/staff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action }) });
-    if (res.ok) location.reload(); else alert('Ralat.');
+export function EmailCell({ id, email }: { id: string; email: string }) {
+  const [value, setValue] = useState(email);
+  const [saved, setSaved] = useState(email);
+  const [state, setState] = useState<{ kind: string; text: string } | null>(null);
+  async function save() {
+    setState(null);
+    const res = await post({ id, action: 'set-email', email: value });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) { const v = value.trim().toLowerCase(); setValue(v); setSaved(v); setState({ kind: 'ok', text: 'Disimpan' }); }
+    else setState({ kind: 'err', text: data.error ?? 'Ralat.' });
   }
   return (
-    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      {registered && <button className="btn small secondary" onClick={() => act('reset-face', `Set semula wajah ID ${id}? Staf perlu daftar wajah semula.`)}>Set semula wajah</button>}
-      {locked && <button className="btn small secondary" onClick={() => act('unlock', `Buka kunci log masuk ID ${id}?`)}>Buka kunci</button>}
+    <div>
+      <div style={{ display: 'flex', gap: 6 }}>
+        <input type="email" value={value} placeholder="nama@moe-dl.edu.my" onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && save()} style={{ fontSize: 14, padding: 8 }} />
+        <button className="btn small" onClick={save} disabled={value.trim().toLowerCase() === saved}>Simpan</button>
+      </div>
+      {state && <div style={{ fontSize: 12, color: state.kind === 'ok' ? '#166534' : '#b91c1c', marginTop: 4 }}>{state.text}</div>}
     </div>
   );
 }

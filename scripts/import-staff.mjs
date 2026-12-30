@@ -1,8 +1,7 @@
 // Usage: DATABASE_URL=... node scripts/import-staff.mjs path/to/Senarai_Guru.xlsx
-// Adds or updates staff. Existing face registrations and attendance are kept.
+// Adds or updates staff names. Emails, face registrations and attendance are kept.
 import { readFileSync } from 'node:fs';
 import postgres from 'postgres';
-import bcrypt from 'bcryptjs';
 import { parseStaffWorkbook } from '../lib/staff-parse.mjs';
 
 const file = process.argv[2];
@@ -11,9 +10,8 @@ if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is not set'); proce
 const staff = await parseStaffWorkbook(readFileSync(file));
 const sql = postgres(process.env.DATABASE_URL, { max: 1 });
 for (const s of staff) {
-  const hash = await bcrypt.hash(s.last4, 10);
-  await sql`INSERT INTO staff (id, name, category, pw_hash) VALUES (${s.id}, ${s.name}, ${s.category}, ${hash})
-            ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, category = EXCLUDED.category, pw_hash = EXCLUDED.pw_hash, active = TRUE`;
+  await sql`INSERT INTO staff (id, name, category) VALUES (${s.id}, ${s.name}, ${s.category})
+            ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, category = EXCLUDED.category, active = TRUE`;
 }
 console.log(`Imported ${staff.length} staff:`);
 for (const s of staff) console.log(`  ${s.id}  ${s.category.padEnd(14)} ${s.name}`);

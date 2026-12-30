@@ -35,24 +35,21 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <div className="stat card"><span className="muted">Hadir</span><b style={{ color: '#166534' }}>{count('HADIR')}</b></div>
           <div className="stat card"><span className="muted">Lewat</span><b style={{ color: '#b45309' }}>{count('LEWAT')}</b></div>
           <div className="stat card"><span className="muted">Tidak hadir</span><b style={{ color: '#b91c1c' }}>{count('TIDAK HADIR')}</b></div>
+          <div className="stat card"><span className="muted">Tiada rekod</span><b style={{ color: '#6b7280' }}>{count('TIADA REKOD')}</b></div>
         </div>
         <div className="card table-scroll">
           <table>
-            <thead><tr><th>ID</th><th>Nama</th><th>Kategori</th><th>Masuk</th><th>Keluar</th><th>Status</th><th>Jarak</th><th>Gambar</th></tr></thead>
+            <thead><tr><th>ID</th><th>Nama</th><th>Kategori</th><th>Masuk</th><th>Keluar</th><th>Status</th><th>Sebab / Jarak</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td>{r.id}</td>
-                  <td>{r.name}{!r.registered && <div className="muted" style={{ fontSize: 12 }}>Wajah belum didaftar</div>}</td>
+                  <td>{r.name}</td>
                   <td className="muted">{r.category}</td>
                   <td>{fmtTime(r.inAt)}</td>
                   <td>{fmtTime(r.outAt)}</td>
                   <td><span className={`tag ${r.status.split(' ')[0]}`}>{r.status}</span></td>
-                  <td className="muted">{m(r.inDistanceM)}{r.outDistanceM != null && ` / ${m(r.outDistanceM)}`}</td>
-                  <td>
-                    {r.attId && r.inAt && <a href={`/api/admin/photo?id=${r.attId}&type=in`} target="_blank">masuk</a>}
-                    {r.attId && r.outAt && <> · <a href={`/api/admin/photo?id=${r.attId}&type=out`} target="_blank">keluar</a></>}
-                  </td>
+                  <td className="muted">{r.absentReason ?? <>{m(r.inDistanceM)}{r.outDistanceM != null && ` / ${m(r.outDistanceM)}`}</>}</td>
                 </tr>
               ))}
             </tbody>

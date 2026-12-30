@@ -1,35 +1,33 @@
 # HadirTemai
 
-Sistem kehadiran guru dan kakitangan SK Temai. Staf daftar masuk/keluar dari telefon dengan **pengecaman wajah** dan **lokasi GPS** (mesti dalam 1 km dari sekolah).
+Sistem kehadiran guru dan kakitangan SK Temai. Staf log masuk dengan **akaun Google** dan daftar masuk/keluar dari telefon dengan **semakan lokasi GPS** (mesti dalam 1 km dari sekolah).
 
 ## Cara guna
 
-- **Log masuk:** ID (01–28) dan 4 digit terakhir No. K/P.
-- **Kali pertama:** daftar wajah (3 gambar).
-- **Setiap hari:** tekan *Daftar masuk* / *Daftar keluar*. Sistem semak lokasi (≤ 1 km dari sekolah) dan wajah.
-- **Admin** (ID dalam `ADMIN_IDS`): lihat kehadiran harian, muat turun CSV, lihat swafoto, set semula wajah, ubah lokasi/jarak/masa lewat, muat naik senarai staf.
+- **Log masuk:** butang *Log masuk dengan Google*. Tiada kata laluan. Hanya akaun Google yang didaftarkan oleh admin boleh masuk.
+- **Setiap hari:** tekan *Daftar masuk* / *Daftar keluar*. Sistem semak lokasi telefon (≤ 1 km dari sekolah).
+- **Satu telefon, satu guru sehari:** telefon yang sudah digunakan untuk daftar masuk seorang guru tidak boleh digunakan untuk daftar masuk guru lain pada hari yang sama.
+- **Tidak hadir:** tekan *Tidak hadir hari ini* dan tulis sebab. Tidak perlu berada di sekolah. Boleh dibatalkan jika guru datang juga.
+- **Admin** (ID dalam `ADMIN_IDS`): kehadiran harian (Hadir / Lewat / Tidak hadir + sebab / Tiada rekod), muat turun CSV, akaun Google setiap staf, lokasi/jarak/masa lewat, muat naik senarai staf.
 
 ## Data peribadi
 
-Repo ini awam, jadi **tiada data staf dalam kod**. Senarai staf dimuat naik terus ke pangkalan data (halaman Admin → Staf, atau `npm run import-staff`). Hanya nama, kategori dan 4 digit terakhir No. K/P (dalam bentuk hash bcrypt) disimpan. No. K/P penuh dan no. telefon tidak disimpan. Fail `.xlsx` dan `.csv` diabaikan oleh git.
-
-## Teknologi
-
-Next.js (Vercel) · Postgres (Neon) · face-api (TensorFlow.js) dalam pelayar · semakan jarak dan wajah di pelayan.
+Repo ini awam, jadi **tiada data staf dalam kod**. Hanya nama, kategori dan e-mel Google disimpan dalam pangkalan data. No. K/P dan no. telefon dalam fail Excel tidak disimpan. Fail `.xlsx` dan `.csv` diabaikan oleh git.
 
 ## Pasang di Vercel
 
-1. Vercel → projek `hadirtemai` → **Storage** → **Create Database** → **Neon** (percuma) → sambung ke projek. Ini menambah `DATABASE_URL`.
-2. Pastikan pembolehubah `SESSION_SECRET`, `ADMIN_IDS` dan `SETUP_TOKEN` ada (Settings → Environment Variables), kemudian *Redeploy*.
-3. Buka `https://<laman-anda>/setup`, masukkan `SETUP_TOKEN` dan muat naik fail Excel senarai staf. Jadual pangkalan data dicipta secara automatik. Halaman ini berfungsi sekali sahaja.
+1. **Pangkalan data:** Vercel → projek `hadirtemai` → **Storage** → **Create Database** → **Neon** (percuma, rantau Singapura) → sambung ke projek. Ini menambah `DATABASE_URL`. Jadual dicipta secara automatik.
+2. **Google:** Google Cloud Console → *APIs & Services* → *Credentials* → *Create credentials* → *OAuth client ID* → jenis *Web application*. Di *Authorized JavaScript origins* tambah `https://hadirtemai.vercel.app`. Salin *Client ID* ke pembolehubah `GOOGLE_CLIENT_ID` di Vercel.
+3. Pastikan `SESSION_SECRET`, `ADMIN_IDS`, `SETUP_TOKEN` dan `GOOGLE_CLIENT_ID` ada (Settings → Environment Variables), kemudian *Redeploy*.
+4. Buka `https://hadirtemai.vercel.app/setup`: masukkan `SETUP_TOKEN`, fail Excel senarai staf, ID admin anda dan akaun Google anda. Halaman ini berfungsi sekali sahaja.
+5. Log masuk, buka **Admin → Staf** dan masukkan akaun Google setiap staf.
 
 ## Pasang secara lokal
 
 ```bash
-cp .env.example .env.local   # isi DATABASE_URL, SESSION_SECRET, ADMIN_IDS
+cp .env.example .env.local   # isi DATABASE_URL, SESSION_SECRET, GOOGLE_CLIENT_ID, ADMIN_IDS, SETUP_TOKEN
 npm install
 npm run db:migrate
-npm run import-staff -- Senarai_Guru.xlsx
 npm run dev
 ```
 
@@ -37,5 +35,5 @@ Ujian: `npm test`
 
 ## Had yang perlu diketahui
 
-- Pengecaman wajah dibuat dalam pelayar; ia tidak mengesan foto/skrin (tiada *liveness check*). Swafoto setiap rekod disimpan supaya admin boleh semak.
-- Lokasi GPS telefon boleh dipalsukan dengan aplikasi khas. Jarak dan ketepatan disimpan untuk semakan.
+- Lokasi GPS telefon boleh dipalsukan dengan aplikasi khas. Jarak dan ketepatan disimpan untuk semakan admin.
+- "Satu telefon" dikenal pasti melalui kuki pelayar. Jika guru memadam data pelayar atau guna mod inkognito, telefon itu dikira sebagai telefon baharu.

@@ -1,10 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceMeters, verifyPresence, malaysiaDateTime, isLate } from '../lib/rules.mjs';
+import { distanceMeters, verifyLocation, malaysiaDateTime, isLate } from '../lib/rules.mjs';
 
 const school = { lat: 3.542205, lng: 103.224966, radiusM: 1000 };
-const face = Array.from({ length: 128 }, (_, i) => (i % 7) / 10);
-const near = (d) => face.map((v, i) => (i === 0 ? v + d : v));
 // 1 degree of latitude ≈ 111.2 km
 const north = (m) => school.lat + m / 111195;
 
@@ -14,27 +12,19 @@ test('distance is ~0 at the school and ~1 km one km north', () => {
   assert.ok(Math.abs(d - 1000) < 2, `got ${d}`);
 });
 
-test('accepts inside 1 km with a matching face', () => {
-  const r = verifyPresence({ school, registered: [face], lat: north(950), lng: school.lng, accuracy: 20, descriptor: near(0.1) });
-  assert.equal(r.ok, true);
+test('accepts inside 1 km', () => {
+  assert.equal(verifyLocation({ school, lat: north(950), lng: school.lng, accuracy: 20 }).ok, true);
 });
 
 test('rejects outside 1 km', () => {
-  const r = verifyPresence({ school, registered: [face], lat: north(1100), lng: school.lng, accuracy: 20, descriptor: face });
+  const r = verifyLocation({ school, lat: north(1100), lng: school.lng, accuracy: 20 });
   assert.equal(r.ok, false);
   assert.match(r.error, /1\.10 km/);
 });
 
-test('rejects a different face', () => {
-  const r = verifyPresence({ school, registered: [face], lat: school.lat, lng: school.lng, accuracy: 20, descriptor: near(0.7) });
-  assert.equal(r.ok, false);
-  assert.match(r.error, /Wajah tidak sepadan/);
-});
-
-test('rejects vague GPS, missing face and unregistered staff', () => {
-  assert.equal(verifyPresence({ school, registered: [face], lat: school.lat, lng: school.lng, accuracy: 900, descriptor: face }).ok, false);
-  assert.equal(verifyPresence({ school, registered: [face], lat: school.lat, lng: school.lng, accuracy: 10, descriptor: [1, 2] }).ok, false);
-  assert.equal(verifyPresence({ school, registered: null, lat: school.lat, lng: school.lng, accuracy: 10, descriptor: face }).ok, false);
+test('rejects vague or missing GPS', () => {
+  assert.equal(verifyLocation({ school, lat: school.lat, lng: school.lng, accuracy: 900 }).ok, false);
+  assert.equal(verifyLocation({ school, lat: NaN, lng: school.lng, accuracy: 10 }).ok, false);
 });
 
 test('Malaysia date/time and lateness', () => {

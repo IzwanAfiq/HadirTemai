@@ -9,7 +9,7 @@ export default function SetupPage() {
     setBusy(true); setMsg(null);
     const res = await fetch('/api/setup', { method: 'POST', body: new FormData(e.currentTarget) });
     const data = await res.json().catch(() => ({}));
-    setMsg(res.ok ? { kind: 'ok', text: `${data.count} staf disimpan. Anda boleh log masuk sekarang.` } : { kind: 'err', text: data.error ?? 'Ralat.' });
+    setMsg(res.ok ? { kind: 'ok', text: `${data.count} staf disimpan. ${data.admin} boleh log masuk dengan Google sekarang.` } : { kind: 'err', text: data.error ?? 'Ralat.' });
     setBusy(false);
   }
   return (
@@ -18,10 +18,13 @@ export default function SetupPage() {
       <div className="wrap">
         <div className="card">
           <h1>Persediaan kali pertama</h1>
-          <p className="muted">Muat naik senarai guru &amp; kakitangan (.xlsx). Hanya nama dan 4 digit terakhir No. K/P (disulitkan) disimpan. Halaman ini berfungsi sekali sahaja.</p>
+          <p className="muted">Muat naik senarai guru &amp; kakitangan (.xlsx). Hanya nama dan kategori disimpan. No. K/P dan no. telefon tidak disimpan. Halaman ini berfungsi sekali sahaja.</p>
           <form onSubmit={submit}>
             <label>Kod persediaan</label><input name="token" type="password" required />
             <label>Fail Excel</label><input name="file" type="file" accept=".xlsx" required style={{ fontSize: 14 }} />
+            <label>ID admin anda (cth: 17)</label><input name="adminId" inputMode="numeric" maxLength={2} required />
+            <label>Akaun Google admin</label><input name="adminEmail" type="email" placeholder="nama@moe-dl.edu.my" required />
+            <p className="muted">E-mel staf lain dimasukkan kemudian di halaman Admin → Staf.</p>
             <button className="btn" disabled={busy}>{busy ? 'Memuat naik…' : 'Muat naik'}</button>
             {msg && <div className={`msg ${msg.kind}`}>{msg.text}</div>}
             {msg?.kind === 'ok' && <a className="btn secondary" href="/login">Ke halaman log masuk</a>}
