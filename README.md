@@ -12,7 +12,7 @@ Sistem kehadiran guru dan kakitangan SK Temai. Staf log masuk dengan **akaun Goo
 
 ## Data peribadi
 
-Repo ini awam, jadi **tiada data staf dalam kod**. Hanya nama, kategori dan e-mel Google disimpan dalam pangkalan data. No. K/P dan no. telefon dalam fail Excel tidak disimpan. Fail `.xlsx` dan `.csv` diabaikan oleh git.
+Repo ini awam, jadi **tiada data staf dalam kod**. Fail Excel hanya perlu lajur **NAMA**. Hanya nama, kategori dan e-mel Google disimpan dalam pangkalan data; lajur lain (cth: No. K/P, no. telefon) diabaikan. Fail `.xlsx` dan `.csv` diabaikan oleh git.
 
 ## Pasang di Vercel
 

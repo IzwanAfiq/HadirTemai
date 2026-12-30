@@ -34,7 +34,7 @@ export default async function StaffPage() {
         </div>
         <div className="card">
           <h2>Muat naik semula senarai staf</h2>
-          <p className="muted">Fail Excel dengan lajur BIL, NAMA dan NO. KAD PENGENALAN. ID diberi mengikut susunan (01, 02, …). Hanya nama dan kategori disimpan; No. K/P dan no. telefon tidak disimpan. E-mel dan rekod kehadiran dikekalkan.</p>
+          <p className="muted">Fail Excel dengan lajur bertajuk NAMA. ID diberi mengikut susunan (01, 02, …). Hanya nama dan kategori disimpan; lajur lain (cth: No. K/P, no. telefon) diabaikan. E-mel dan rekod kehadiran dikekalkan.</p>
           <ImportForm />
         </div>
       </div>

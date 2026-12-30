@@ -18,7 +18,7 @@ export default function SetupPage() {
       <div className="wrap">
         <div className="card">
           <h1>Persediaan kali pertama</h1>
-          <p className="muted">Muat naik senarai guru &amp; kakitangan (.xlsx). Hanya nama dan kategori disimpan. No. K/P dan no. telefon tidak disimpan. Halaman ini berfungsi sekali sahaja.</p>
+          <p className="muted">Muat naik senarai guru &amp; kakitangan (.xlsx) dengan lajur bertajuk NAMA. Hanya nama dan kategori disimpan; lajur lain diabaikan. Halaman ini berfungsi sekali sahaja.</p>
           <form onSubmit={submit}>
             <label>Kod persediaan</label><input name="token" type="password" required />
             <label>Fail Excel</label><input name="file" type="file" accept=".xlsx" required style={{ fontSize: 14 }} />
