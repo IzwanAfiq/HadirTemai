@@ -2,12 +2,11 @@
   "name": "hadirtemai",
   "version": "1.0.0",
   "private": true,
-  "description": "Sistem kehadiran guru & kakitangan SK Temai dengan pengecaman wajah dan lokasi",
+  "description": "Sistem kehadiran guru & kakitangan SK Temai dengan log masuk Google dan semakan lokasi",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "postinstall": "node scripts/copy-models.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "import-staff": "node scripts/import-staff.mjs",
     "test": "node --test tests/*.test.mjs"
@@ -16,10 +15,10 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@vladmandic/face-api": "^1.7.15",
-    "bcryptjs": "^3.0.3",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
     "exceljs": "^4.4.0",
     "jose": "^6.2.19",
+    "lucide-react": "^1.97.0",
     "next": "^15.5.29",
     "postgres": "^4.2.0",
     "react": "^19.3.1",

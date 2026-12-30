@@ -1,38 +1,29 @@
-'use client';
-import { useState } from 'react';
+import { MapPin, Clock, ShieldCheck } from 'lucide-react';
+import { BrandMark } from '@/components/Logo';
+import GoogleLogin from './GoogleLogin';
+import { getSchool } from '@/lib/db';
 
-export default function LoginPage() {
-  const [id, setId] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+export const dynamic = 'force-dynamic';
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true); setError('');
-    const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, password }) });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) window.location.href = '/';
-    else { setError(data.error ?? 'Ralat. Cuba lagi.'); setBusy(false); }
-  }
-
+export default async function LoginPage() {
+  let radiusM = 500;
+  try { radiusM = (await getSchool()).radiusM; } catch { /* database not ready: show default */ }
+  const dist = radiusM >= 1000 ? `${(radiusM / 1000).toLocaleString('ms-MY')} km` : `${radiusM} m`;
   return (
-    <>
-      <div className="top"><b>HadirTemai</b><span className="muted" style={{ color: '#d1fae5' }}>SK Temai</span></div>
-      <div className="wrap">
-        <div className="card">
-          <h1>Log masuk</h1>
-          <p className="muted">Kehadiran guru &amp; kakitangan SK Temai</p>
-          <form onSubmit={submit}>
-            <label htmlFor="id">ID (cth: 01)</label>
-            <input id="id" inputMode="numeric" autoComplete="username" maxLength={2} value={id} onChange={(e) => setId(e.target.value.replace(/\D/g, ''))} required />
-            <label htmlFor="pw">Kata laluan (4 digit terakhir No. K/P)</label>
-            <input id="pw" type="password" inputMode="numeric" autoComplete="current-password" maxLength={4} value={password} onChange={(e) => setPassword(e.target.value.replace(/\D/g, ''))} required />
-            <button className="btn" disabled={busy || !id || password.length !== 4}>{busy ? 'Sila tunggu…' : 'Log masuk'}</button>
-            {error && <div className="msg err">{error}</div>}
-          </form>
+    <main className="auth">
+      <div className="auth-card">
+        <BrandMark size={84} />
+        <h1>HadirTemai</h1>
+        <p className="muted" style={{ margin: '6px 0 0' }}>Sistem Kehadiran Pintar · SK Temai</p>
+        <div className="auth-feats">
+          <div className="auth-feat"><span className="icon-box"><MapPin size={16} /></span>Daftar masuk dalam {dist} dari sekolah</div>
+          <div className="auth-feat"><span className="icon-box"><Clock size={16} /></span>Rekod masa masuk dan keluar automatik</div>
+          <div className="auth-feat"><span className="icon-box"><ShieldCheck size={16} /></span>Log masuk selamat dengan akaun Google</div>
         </div>
+        <div className="divider" />
+        <GoogleLogin clientId={process.env.GOOGLE_CLIENT_ID ?? ''} />
+        <p className="muted tiny" style={{ marginTop: 16, marginBottom: 0 }}>Guna akaun Google yang didaftarkan oleh admin sekolah.</p>
       </div>
-    </>
+    </main>
   );
 }
