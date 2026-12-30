@@ -47,7 +47,7 @@ export default function SetupPage() {
             <div className="field"><label className="label" htmlFor="token">Kod persediaan</label><input id="token" className="input" name="token" type="password" required /></div>
             <div className="field"><label className="label" htmlFor="file">Fail Excel</label><input id="file" className="file" name="file" type="file" accept=".xlsx" required /></div>
             <div className="form-grid two">
-              <div className="field"><label className="label" htmlFor="aid">ID admin anda</label><input id="aid" className="input" name="adminId" inputMode="numeric" maxLength={2} placeholder="cth: 17" required /></div>
+              <div className="field"><label className="label" htmlFor="aid">ID admin anda</label><input id="aid" className="input" name="adminId" inputMode="numeric" maxLength={2} placeholder="cth: 16" required /></div>
               <div className="field"><label className="label" htmlFor="aem">Akaun Google admin</label><input id="aem" className="input" name="adminEmail" type="email" placeholder="nama@moe-dl.edu.my" required /></div>
             </div>
             <span className="hint">E-mel staf lain dimasukkan kemudian di Dashboard Admin → Staf.</span>
