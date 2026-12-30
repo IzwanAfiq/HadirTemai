@@ -5,6 +5,7 @@ import { malaysiaDateTime } from '@/lib/rules.mjs';
 import AppShell from '@/components/AppShell';
 import AdminTabs from '@/components/AdminTabs';
 import DateNav from '@/components/DateNav';
+import CellDetail from './CellDetail';
 
 export const dynamic = 'force-dynamic';
 
@@ -75,10 +76,19 @@ export default async function MonthPage({ searchParams }: { searchParams: Promis
                     <td className="tot totc last" style={{ color: '#EA580C' }}>{r.totals.leaveEarly}</td>
                     {r.cells.map((c, i) => {
                       const code = cellCode(c);
-                      const tip = c ? [LABEL[code], c.inAt && `Masuk ${fmtTime(c.inAt)}`, c.outAt && `Keluar ${fmtTime(c.outAt)}`, c.leftEarly && 'Leave early', c.note].filter(Boolean).join(' · ') : '';
+                      if (!c) return <td key={days[i].day}><span className="cell W" /></td>;
+                      const lines = [
+                        c.inAt && `Masuk|${fmtTime(c.inAt)}`,
+                        c.outAt && `Keluar|${fmtTime(c.outAt)}`,
+                        c.leftEarly && 'Leave early|Ya',
+                        c.note && `Sebab|${c.note}`,
+                      ].filter(Boolean) as string[];
+                      const detail = JSON.stringify({ who: r.name, id: r.id, day: days[i].day, status: LABEL[code] + (c.leftEarly ? ' · Leave early' : ''), code, lines });
                       return (
                         <td key={days[i].day}>
-                          <span className={`cell ${code}`} title={tip}>{code === 'W' ? '' : code === 'X' ? '–' : code}{c?.leftEarly && <span className="dot" />}</span>
+                          <button type="button" className={`cell ${code}`} data-detail={detail} aria-label={`${r.name}, ${days[i].day}: ${LABEL[code]}`}>
+                            {code === 'X' ? '–' : code}{c.leftEarly && <span className="dot" />}
+                          </button>
                         </td>
                       );
                     })}
@@ -89,7 +99,8 @@ export default async function MonthPage({ searchParams }: { searchParams: Promis
           </div>
         )}
       </section>
-      <p className="muted small" style={{ marginTop: 12 }}>Lajur H/L/TH/–/LE ialah jumlah bulan ini. Hari Sabtu, Ahad dan hari yang belum tiba tidak dikira. Sentuh atau halakan tetikus pada petak untuk melihat masa dan sebab.</p>
+      <CellDetail />
+      <p className="muted small" style={{ marginTop: 12 }}>Lajur H/L/TH/–/LE ialah jumlah bulan ini. Hari Sabtu, Ahad dan hari yang belum tiba tidak dikira. Sentuh petak untuk melihat masa dan sebab.</p>
     </AppShell>
   );
 }
