@@ -63,3 +63,9 @@ CREATE TABLE IF NOT EXISTS settings (
 INSERT INTO settings (key, value) VALUES
   ('school', '{"name":"SK Temai","lat":3.542205,"lng":103.224966,"radiusM":500,"lateFrom":"07:26","goHome":{"1":"13:35","2":"13:35","3":"13:05","4":"13:35","5":"11:35"}}')
 ON CONFLICT (key) DO NOTHING;
+
+-- One-time change (requested 30 Dec 2026): check-in distance 1000 m -> 500 m.
+-- Runs once; later changes made in Tetapan are kept.
+UPDATE settings SET value = jsonb_set(value, '{radiusM}', '500')
+  WHERE key = 'school' AND NOT EXISTS (SELECT 1 FROM settings WHERE key = 'migration_radius_500');
+INSERT INTO settings (key, value) VALUES ('migration_radius_500', 'true') ON CONFLICT (key) DO NOTHING;
