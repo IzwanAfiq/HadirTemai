@@ -20,20 +20,20 @@ export async function GET(req: Request) {
     to = `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
   }
   const school = await getSchool();
-  const rows = await sql<{ day: string; id: string; name: string; category: string; in_at: Date | null; out_at: Date | null; in_distance_m: number | null; out_distance_m: number | null; absent_reason: string | null; out_early_reason: string | null; in_late: boolean | null }[]>`
-    SELECT to_char(d.day, 'YYYY-MM-DD') AS day, s.id, s.name, s.category, a.in_at, a.out_at, a.in_distance_m, a.out_distance_m, a.absent_reason, a.out_early_reason, a.in_late
+  const rows = await sql<{ day: string; id: string; name: string; category: string; in_at: Date | null; out_at: Date | null; in_distance_m: number | null; out_distance_m: number | null; absent_reason: string | null; absent_place: string | null; absent_time: string | null; out_early_reason: string | null; in_late: boolean | null }[]>`
+    SELECT to_char(d.day, 'YYYY-MM-DD') AS day, s.id, s.name, s.category, a.in_at, a.out_at, a.in_distance_m, a.out_distance_m, a.absent_reason, a.absent_place, a.absent_time, a.out_early_reason, a.in_late
     FROM generate_series(${from}::date, ${to}::date, '1 day') AS d(day)
     CROSS JOIN staff s
     LEFT JOIN attendance a ON a.staff_id = s.id AND a.day = d.day
     WHERE s.active AND EXTRACT(ISODOW FROM d.day) < 6
     ORDER BY d.day, s.id`;
-  const lines = [['Tarikh', 'ID', 'Nama', 'Kategori', 'Masuk', 'Keluar', 'Status', LEAVE_EARLY, 'Sebab', 'Jarak masuk (m)', 'Jarak keluar (m)'].map(csv).join(',')];
+  const lines = [['Tarikh', 'ID', 'Nama', 'Kategori', 'Masuk', 'Keluar', 'Status', LEAVE_EARLY, 'Sebab', 'Tempat', 'Masa', 'Jarak masuk (m)', 'Jarak keluar (m)'].map(csv).join(',')];
   for (const r of rows) {
     const early = leftEarly(r, school);
     lines.push([
       r.day, r.id, r.name, r.category,
       r.in_at ? malaysiaDateTime(r.in_at).time : '', r.out_at ? malaysiaDateTime(r.out_at).time : '',
-      statusOf(r, school.lateFrom), early ? 'YA' : '', r.absent_reason ?? r.out_early_reason ?? '',
+      statusOf(r, school.lateFrom), early ? 'YA' : '', r.absent_reason ?? r.out_early_reason ?? '', r.absent_place ?? '', r.absent_time ?? '',
       r.in_distance_m == null ? '' : Math.round(r.in_distance_m), r.out_distance_m == null ? '' : Math.round(r.out_distance_m),
     ].map(csv).join(','));
   }

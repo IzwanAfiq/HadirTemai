@@ -20,8 +20,8 @@ export default async function Page() {
   const [staff] = await sql`SELECT 1 FROM staff WHERE id = ${s.id} AND active`;
   if (!staff) redirect('/login');
   const now = malaysiaDateTime();
-  const [att] = await sql<{ in_at: Date | null; out_at: Date | null; absent_reason: string | null; out_early_reason: string | null; in_late: boolean | null }[]>`
-    SELECT in_at, out_at, absent_reason, out_early_reason, in_late FROM attendance WHERE staff_id = ${s.id} AND day = ${now.day}`;
+  const [att] = await sql<{ in_at: Date | null; out_at: Date | null; absent_reason: string | null; absent_place: string | null; absent_time: string | null; out_early_reason: string | null; in_late: boolean | null }[]>`
+    SELECT in_at, out_at, absent_reason, absent_place, absent_time, out_early_reason, in_late FROM attendance WHERE staff_id = ${s.id} AND day = ${now.day}`;
   const inTime = att?.in_at ? malaysiaDateTime(att.in_at).time : null;
   const outTime = att?.out_at ? malaysiaDateTime(att.out_at).time : null;
   const late = !!inTime && (att?.in_late ?? isLate(inTime, school.lateFrom));
@@ -41,7 +41,11 @@ export default async function Page() {
         <div className="done-state">
           <div className="big-icon absent"><CalendarOff size={30} /></div>
           <h2>Tidak hadir hari ini</h2>
-          <p className="muted" style={{ margin: '6px 0 16px' }}>Sebab: {absent}</p>
+          <p style={{ margin: '8px 0 4px', fontWeight: 700 }}>{absent}</p>
+          {(att?.absent_place || att?.absent_time) && (
+            <p className="muted small" style={{ margin: 0 }}>{[att.absent_place && `Tempat: ${att.absent_place}`, att.absent_time && `Masa: ${att.absent_time}`].filter(Boolean).join(' · ')}</p>
+          )}
+          <div style={{ height: 16 }} />
           <CancelAbsence />
         </div>
       </section>

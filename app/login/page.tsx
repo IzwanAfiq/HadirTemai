@@ -8,7 +8,7 @@ export default function LoginPage() {
   return (
     <main className="auth">
       <div className="auth-card">
-        <BrandMark size={28} />
+        <BrandMark size={84} />
         <h1>HadirTemai</h1>
         <p className="muted" style={{ margin: '6px 0 0' }}>Sistem Kehadiran Pintar · SK Temai</p>
         <div className="auth-feats">

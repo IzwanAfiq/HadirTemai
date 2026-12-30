@@ -9,7 +9,8 @@ Sistem kehadiran guru dan kakitangan SK Temai. Staf log masuk dengan **akaun Goo
 - **Lewat:** daftar masuk pada atau selepas **07:26** dikira lewat.
 - **Waktu pulang:** Isnin, Selasa, Khamis **13:35** · Rabu **13:05** · Jumaat **11:35**. Daftar keluar sebelum masa ini memerlukan sebab dan ditanda **Leave early**. Semua masa boleh diubah di *Dashboard Admin → Tetapan*. Status lewat dan Leave early disimpan semasa daftar masuk/keluar, jadi menukar masa kemudian tidak mengubah rekod lama.
 - **Satu telefon, satu guru sehari:** telefon yang sudah digunakan untuk daftar masuk seorang guru tidak boleh digunakan untuk daftar masuk guru lain pada hari yang sama.
-- **Tidak hadir:** tekan *Tidak hadir hari ini* dan tulis sebab. Tidak perlu berada di sekolah. Boleh dibatalkan jika guru datang juga.
+- **Tidak hadir:** tekan *Tidak hadir hari ini*, pilih sebab (CUTI TANPA REKOD, CUTI SAKIT, MC atau Sebab-sebab lain dengan penerangan) dan, jika mahu, isi Tempat dan Masa. Tidak perlu berada di sekolah. Boleh dibatalkan jika guru datang juga.
+- **Telegram (pilihan):** setiap laporan tidak hadir dihantar ke kumpulan Telegram. Sediakan di *Dashboard Admin → Tetapan → Notifikasi Telegram* (perlu `TELEGRAM_BOT_TOKEN` di Vercel).
 - **Admin** (ID dalam `ADMIN_IDS`): *Harian* (Hadir / Lewat / Tidak hadir / Tiada rekod / Leave early), *Bulanan* (jadual sebulan untuk semua staf dengan jumlah), muat turun CSV harian atau bulanan, akaun Google setiap staf, lokasi/jarak/masa lewat/waktu pulang, muat naik senarai staf.
 - **Profil:** maklumat akaun dan ringkasan kehadiran bulan ini.
 

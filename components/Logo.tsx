@@ -1,7 +1,8 @@
-import { MapPinCheck } from 'lucide-react';
+/* eslint-disable @next/next/no-img-element */
 
-export function BrandMark({ size = 20 }: { size?: number }) {
-  return <span className="brand-mark" aria-hidden><MapPinCheck size={size} strokeWidth={2.4} /></span>;
+/** SK Temai crest. */
+export function BrandMark({ size = 40 }: { size?: number }) {
+  return <img src="/logo-sktemai.png" alt="Logo SK Temai" className="brand-logo" style={{ height: size, width: 'auto' }} />;
 }
 
 export default function Logo({ school = 'SK Temai' }: { school?: string }) {

@@ -1,11 +1,12 @@
 import { sql, getSchool, type School } from './db';
 import { malaysiaDateTime, isLate, weekdayOf } from './rules.mjs';
+import { absenceNote } from './absence';
 
 export type Status = 'HADIR' | 'LEWAT' | 'TIDAK HADIR' | 'TIADA REKOD';
 export const LEAVE_EARLY = 'Leave early';
 
-type Att = { in_at: Date | null; out_at: Date | null; absent_reason: string | null; out_early_reason: string | null; in_late: boolean | null };
-const EMPTY: Att = { in_at: null, out_at: null, absent_reason: null, out_early_reason: null, in_late: null };
+type Att = { in_at: Date | null; out_at: Date | null; absent_reason: string | null; absent_place: string | null; absent_time: string | null; out_early_reason: string | null; in_late: boolean | null };
+const EMPTY: Att = { in_at: null, out_at: null, absent_reason: null, absent_place: null, absent_time: null, out_early_reason: null, in_late: null };
 
 /** Late/leave-early are saved when the teacher checks in/out, so later changes to the times don't rewrite history. */
 export function statusOf(r: Pick<Att, 'in_at' | 'absent_reason'> & { in_late?: boolean | null }, lateFrom: string): Status {
@@ -28,7 +29,7 @@ export type DayRow = {
 export async function dayReport(day: string): Promise<{ rows: DayRow[]; school: School }> {
   const school = await getSchool();
   const rows = await sql<({ id: string; name: string; category: string; in_distance_m: number | null; out_distance_m: number | null } & Att)[]>`
-    SELECT s.id, s.name, s.category, a.in_at, a.out_at, a.in_distance_m, a.out_distance_m, a.absent_reason, a.out_early_reason, a.in_late
+    SELECT s.id, s.name, s.category, a.in_at, a.out_at, a.in_distance_m, a.out_distance_m, a.absent_reason, a.absent_place, a.absent_time, a.out_early_reason, a.in_late
     FROM staff s LEFT JOIN attendance a ON a.staff_id = s.id AND a.day = ${day}
     WHERE s.active ORDER BY s.id`;
   return {
@@ -36,7 +37,7 @@ export async function dayReport(day: string): Promise<{ rows: DayRow[]; school: 
     rows: rows.map((r) => ({
       id: r.id, name: r.name, category: r.category,
       inAt: r.in_at, outAt: r.out_at, inDistanceM: r.in_distance_m, outDistanceM: r.out_distance_m,
-      absentReason: r.absent_reason, earlyReason: r.out_early_reason, leftEarly: leftEarly(r, school),
+      absentReason: absenceNote(r), earlyReason: r.out_early_reason, leftEarly: leftEarly(r, school),
       status: statusOf(r, school.lateFrom),
     })),
   };
@@ -60,7 +61,7 @@ export async function monthReport(month: string): Promise<{ days: { day: string;
   });
   const staff = await sql<{ id: string; name: string; category: string }[]>`SELECT id, name, category FROM staff WHERE active ORDER BY id`;
   const att = await sql<({ staff_id: string; day: string } & Att)[]>`
-    SELECT staff_id, to_char(day, 'YYYY-MM-DD') AS day, in_at, out_at, absent_reason, out_early_reason, in_late
+    SELECT staff_id, to_char(day, 'YYYY-MM-DD') AS day, in_at, out_at, absent_reason, absent_place, absent_time, out_early_reason, in_late
     FROM attendance WHERE day >= ${days[0].day}::date AND day <= ${days[count - 1].day}::date`;
   const byKey = new Map(att.map((a) => [`${a.staff_id}|${a.day}`, a]));
   const rows = staff.map((s) => {
@@ -76,7 +77,7 @@ export async function monthReport(month: string): Promise<{ days: { day: string;
       else if (status === 'TIDAK HADIR') totals.tidakHadir++;
       else totals.tiadaRekod++;
       if (early) totals.leaveEarly++;
-      return { status, leftEarly: early, inAt: r.in_at, outAt: r.out_at, note: r.absent_reason ?? r.out_early_reason };
+      return { status, leftEarly: early, inAt: r.in_at, outAt: r.out_at, note: absenceNote(r) ?? r.out_early_reason };
     });
     return { ...s, cells, totals };
   });
@@ -95,7 +96,7 @@ export function cellCode(c: MonthCell): 'H' | 'L' | 'TH' | 'X' | 'W' {
 export async function staffDays(staffId: string, from: string, to: string, school: School) {
   const today = malaysiaDateTime().day;
   const att = await sql<({ day: string } & Att)[]>`
-    SELECT to_char(day, 'YYYY-MM-DD') AS day, in_at, out_at, absent_reason, out_early_reason, in_late
+    SELECT to_char(day, 'YYYY-MM-DD') AS day, in_at, out_at, absent_reason, absent_place, absent_time, out_early_reason, in_late
     FROM attendance WHERE staff_id = ${staffId} AND day >= ${from}::date AND day <= ${to}::date`;
   const byDay = new Map(att.map((a) => [a.day, a]));
   const out: { day: string; weekday: number; cell: MonthCell }[] = [];
@@ -107,7 +108,7 @@ export async function staffDays(staffId: string, from: string, to: string, schoo
     if (a || (weekday <= 5 && day <= today)) {
       const r = a ?? EMPTY;
       // Today without a record yet is not "tiada rekod" for the teacher's own view.
-      cell = !a && day === today ? null : { status: statusOf(r, school.lateFrom), leftEarly: leftEarly(r, school), inAt: r.in_at, outAt: r.out_at, note: r.absent_reason ?? r.out_early_reason };
+      cell = !a && day === today ? null : { status: statusOf(r, school.lateFrom), leftEarly: leftEarly(r, school), inAt: r.in_at, outAt: r.out_at, note: absenceNote(r) ?? r.out_early_reason };
     }
     out.push({ day, weekday, cell });
   }

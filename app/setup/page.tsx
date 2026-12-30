@@ -39,7 +39,7 @@ export default function SetupPage() {
       <div className="stack" style={{ width: '100%', maxWidth: 520 }}>
         <div className="auth-card" style={{ maxWidth: 'none', textAlign: 'left' }}>
           <div className="row" style={{ marginBottom: 16 }}>
-            <BrandMark size={22} />
+            <BrandMark size={48} />
             <div><h1 style={{ fontSize: 22 }}>Persediaan HadirTemai</h1><p className="muted small" style={{ margin: 0 }}>Kali pertama sahaja</p></div>
           </div>
           <p className="muted small">Muat naik senarai guru &amp; kakitangan (.xlsx) dengan lajur bertajuk <b>NAMA</b>. Hanya nama dan kategori disimpan; lajur lain diabaikan.</p>

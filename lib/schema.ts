@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS attendance (
   in_device       TEXT,                        -- phone that checked in
   in_late         BOOLEAN,                     -- late by the rule in force at check-in
   absent_reason   TEXT,                        -- set when the teacher reports absence
+  absent_type     TEXT,                        -- CUTI TANPA REKOD / CUTI SAKIT / MC / LAIN-LAIN
+  absent_place    TEXT,                        -- optional
+  absent_time     TEXT,                        -- optional
   absent_at       TIMESTAMPTZ,
   out_at          TIMESTAMPTZ,
   out_lat         DOUBLE PRECISION,
@@ -48,6 +51,9 @@ ALTER TABLE attendance ADD COLUMN IF NOT EXISTS absent_reason TEXT;
 ALTER TABLE attendance ADD COLUMN IF NOT EXISTS absent_at TIMESTAMPTZ;
 ALTER TABLE attendance ADD COLUMN IF NOT EXISTS out_early_reason TEXT;
 ALTER TABLE attendance ADD COLUMN IF NOT EXISTS in_late BOOLEAN;
+ALTER TABLE attendance ADD COLUMN IF NOT EXISTS absent_type TEXT;
+ALTER TABLE attendance ADD COLUMN IF NOT EXISTS absent_place TEXT;
+ALTER TABLE attendance ADD COLUMN IF NOT EXISTS absent_time TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS staff_email_key ON staff (email);
 -- One check-in per phone per day
 CREATE UNIQUE INDEX IF NOT EXISTS attendance_day_device_key ON attendance (day, in_device);
