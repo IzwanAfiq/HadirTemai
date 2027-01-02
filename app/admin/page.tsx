@@ -1,5 +1,5 @@
 import { Download, CircleCheck, Clock, CalendarOff, CircleMinus, LogOut } from 'lucide-react';
-import { requireAdmin } from '@/lib/auth';
+import { requireReports } from '@/lib/auth';
 import { dayReport, fmtTime } from '@/lib/report';
 import { malaysiaDateTime } from '@/lib/rules.mjs';
 import { initials } from '@/lib/names';
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 const shift = (day: string, n: number) => { const d = new Date(`${day}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tarikh?: string }> }) {
-  const s = await requireAdmin();
+  const s = await requireReports();
   const { tarikh } = await searchParams;
   const today = malaysiaDateTime().day;
   const day = /^\d{4}-\d{2}-\d{2}$/.test(tarikh ?? '') ? tarikh! : today;
@@ -35,13 +35,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <AppShell session={s} active="admin">
       <div className="page-head">
-        <div><h1>Dashboard Admin</h1><p className="muted">{label} · Lewat mulai {school.lateFrom}{school.groups.length ? ' (waktu khas untuk sesetengah ID)' : ''}</p></div>
+        <div><h1>{s.admin ? 'Dashboard Admin' : 'Laporan Kehadiran'}</h1><p className="muted">{label} · Lewat mulai {school.lateFrom}{school.groups.length ? ' (waktu khas untuk sesetengah ID)' : ''}</p></div>
         <div className="row wrap" style={{ gap: 8 }}>
           <DateNav type="date" param="tarikh" value={day} prev={shift(day, -1)} next={shift(day, 1)} today={today} />
           <a className="btn btn-primary btn-sm" href={`/api/admin/export?from=${day}&to=${day}`}><Download size={16} /> CSV</a>
         </div>
       </div>
-      <AdminTabs active="harian" />
+      <AdminTabs session={s} active="harian" />
 
       <div className="kpis">
         {kpis.map(({ label, value, Icon, cls, color }, i) => (

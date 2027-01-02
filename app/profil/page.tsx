@@ -46,7 +46,7 @@ export default async function ProfilPage() {
                 <h2 style={{ lineHeight: 1.3 }}>{me.name}</h2>
                 <div className="row wrap" style={{ gap: 6, marginTop: 6 }}>
                   <span className="badge plain" style={{ background: 'var(--teal-light)', color: 'var(--teal-dark)' }}>ID {s.id}</span>
-                  {s.admin && <span className="badge plain" style={{ background: '#E0E7FF', color: '#3730A3' }}>Admin</span>}
+                  {(s.admin || s.mod) && <span className="badge plain" style={{ background: '#E0E7FF', color: '#3730A3' }}>{s.admin ? 'Admin' : 'Moderator'}</span>}
                 </div>
               </div>
             </div>
@@ -54,7 +54,7 @@ export default async function ProfilPage() {
               <dt className="row" style={{ gap: 6 }}><IdCard size={15} /> ID staf</dt><dd>{s.id}</dd>
               <dt className="row" style={{ gap: 6 }}><Users size={15} /> Kategori</dt><dd>{me.category}</dd>
               <dt className="row" style={{ gap: 6 }}><Mail size={15} /> Akaun Google</dt><dd>{me.email ?? '-'}</dd>
-              <dt className="row" style={{ gap: 6 }}><ShieldCheck size={15} /> Peranan</dt><dd>{s.admin ? 'Admin' : 'Staf'}</dd>
+              <dt className="row" style={{ gap: 6 }}><ShieldCheck size={15} /> Peranan</dt><dd>{s.admin ? 'Admin' : s.mod ? 'Moderator (lihat & muat turun laporan)' : 'Staf'}</dd>
             </dl>
           </section>
           <form action="/api/logout" method="post"><button className="btn btn-danger-soft block"><LogOut size={18} /> Log keluar</button></form>

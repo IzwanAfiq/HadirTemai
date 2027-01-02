@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { sql, ensureSchema } from '@/lib/db';
 import { verifyGoogleIdToken } from '@/lib/google';
-import { COOKIE, isAdminId, signSession } from '@/lib/session';
+import { COOKIE, signSession } from '@/lib/session';
 import { DEVICE_COOKIE, deviceId, setDeviceCookie } from '@/lib/device';
 
 // Receives the ID token from the "Sign in with Google" button.
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   if (!staff) {
     return NextResponse.json({ error: `Akaun ${email} belum didaftarkan. Minta admin tambah e-mel ini di halaman Staf.` }, { status: 403 });
   }
-  const token = await signSession({ id: staff.id, name: staff.name, admin: isAdminId(staff.id) });
+  const token = await signSession({ id: staff.id, name: staff.name });
   const res = NextResponse.json({ ok: true });
   res.cookies.set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 30 * 24 * 3600 });
   const dev = deviceId((await cookies()).get(DEVICE_COOKIE)?.value);

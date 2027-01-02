@@ -5,14 +5,14 @@ import Logo from './Logo';
 
 export type Section = 'hadir' | 'admin' | 'profil';
 
-const links = (admin: boolean) => [
+const links = (admin: boolean, mod: boolean) => [
   { key: 'hadir' as const, href: '/hadir', label: 'Kehadiran', Icon: CalendarCheck },
-  ...(admin ? [{ key: 'admin' as const, href: '/admin', label: 'Dashboard Admin', mobile: 'Admin', Icon: LayoutDashboard }] : []),
+  ...(admin || mod ? [{ key: 'admin' as const, href: '/admin', label: admin ? 'Dashboard Admin' : 'Laporan', mobile: admin ? 'Admin' : 'Laporan', Icon: LayoutDashboard }] : []),
   { key: 'profil' as const, href: '/profil', label: 'Profil', Icon: UserRound },
 ];
 
 export default function AppShell({ session, active, children, narrow }: { session: Session; active: Section; children: React.ReactNode; narrow?: boolean }) {
-  const nav = links(session.admin);
+  const nav = links(session.admin, session.mod);
   return (
     <>
       <header className="app-header">
@@ -33,7 +33,7 @@ export default function AppShell({ session, active, children, narrow }: { sessio
             <div className="menu" role="menu">
               <div className="who">
                 <b>{session.name}</b>
-                <span className="muted small">ID {session.id}{session.admin ? ' · Admin' : ''}</span>
+                <span className="muted small">ID {session.id}{session.admin ? ' · Admin' : session.mod ? ' · Moderator' : ''}</span>
               </div>
               <a className="menu-item" href="/profil" role="menuitem"><UserRound size={17} /> Profil saya</a>
               <form action="/api/logout" method="post" style={{ margin: 0 }}>

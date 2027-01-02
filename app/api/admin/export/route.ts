@@ -8,7 +8,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // CSV of attendance (weekdays) between ?from=YYYY-MM-DD&to=YYYY-MM-DD, or a whole ?month=YYYY-MM
 export async function GET(req: Request) {
-  if (!(await apiSession(true))) return new Response('Akses admin sahaja.', { status: 403 });
+  if (!(await apiSession('reports'))) return new Response('Akses admin atau moderator sahaja.', { status: 403 });
   const url = new URL(req.url);
   const today = malaysiaDateTime().day;
   let from = DATE.test(url.searchParams.get('from') ?? '') ? url.searchParams.get('from')! : today;

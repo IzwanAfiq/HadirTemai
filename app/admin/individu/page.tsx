@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { Download, UserRound } from 'lucide-react';
-import { requireAdmin } from '@/lib/auth';
+import { requireReports } from '@/lib/auth';
 import { sql } from '@/lib/db';
 import { individualReport, fmtTime } from '@/lib/report';
 import { malaysiaDateTime, scheduleFor } from '@/lib/rules.mjs';
@@ -15,7 +15,7 @@ const WD = ['', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
 const m = (v: number | null) => (v == null ? '' : `${Math.round(v)} m`);
 
 export default async function IndividualPage({ searchParams }: { searchParams: Promise<{ staf?: string; bulan?: string }> }) {
-  const s = await requireAdmin();
+  const s = await requireReports();
   const q = await searchParams;
   const thisMonth = malaysiaDateTime().day.slice(0, 7);
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(q.bulan ?? '') ? q.bulan! : thisMonth;
@@ -31,7 +31,7 @@ export default async function IndividualPage({ searchParams }: { searchParams: P
       <div className="page-head no-print">
         <div><h1>Laporan Individu</h1><p className="muted">Laporan kehadiran bulanan seorang staf</p></div>
       </div>
-      <div className="no-print"><AdminTabs active="individu" /></div>
+      <div className="no-print"><AdminTabs session={s} active="individu" /></div>
 
       <form className="card no-print" style={{ marginBottom: 16 }}>
         <div className="row wrap" style={{ alignItems: 'flex-end', gap: 12 }}>

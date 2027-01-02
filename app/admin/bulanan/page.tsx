@@ -1,5 +1,5 @@
 import { Download } from 'lucide-react';
-import { requireAdmin } from '@/lib/auth';
+import { requireReports } from '@/lib/auth';
 import { monthReport, cellCode, fmtTime } from '@/lib/report';
 import { malaysiaDateTime } from '@/lib/rules.mjs';
 import AppShell from '@/components/AppShell';
@@ -18,7 +18,7 @@ const shiftMonth = (month: string, n: number) => {
 };
 
 export default async function MonthPage({ searchParams }: { searchParams: Promise<{ bulan?: string }> }) {
-  const s = await requireAdmin();
+  const s = await requireReports();
   const { bulan } = await searchParams;
   const thisMonth = malaysiaDateTime().day.slice(0, 7);
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(bulan ?? '') ? bulan! : thisMonth;
@@ -35,7 +35,7 @@ export default async function MonthPage({ searchParams }: { searchParams: Promis
           <a className="btn btn-primary btn-sm" href={`/api/admin/export?month=${month}`}><Download size={16} /> CSV bulan ini</a>
         </div>
       </div>
-      <AdminTabs active="bulanan" />
+      <AdminTabs session={s} active="bulanan" />
 
       <div className="kpis compact">
         {[['Hadir', sum.hadir, 'var(--present)'], ['Lewat', sum.lewat, 'var(--late)'], ['Tidak hadir', sum.tidak, 'var(--absent)'], ['Tiada rekod', sum.tiada, 'var(--none)'], ['Leave early', sum.early, '#EA580C']].map(([l, v, c]) => (

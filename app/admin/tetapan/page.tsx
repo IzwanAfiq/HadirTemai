@@ -14,7 +14,7 @@ export default async function SettingsPage() {
   return (
     <AppShell session={s} active="admin">
       <div className="page-head"><div><h1>Tetapan</h1><p className="muted">Lokasi sekolah, masa lewat, waktu pulang dan Telegram</p></div></div>
-      <AdminTabs active="tetapan" />
+      <AdminTabs session={s} active="tetapan" />
       <SettingsForm school={school} />
       <TelegramCard />
       <p className="muted small" style={{ marginTop: 12 }}>

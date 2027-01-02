@@ -16,7 +16,7 @@ export default async function StaffPage() {
   return (
     <AppShell session={s} active="admin">
       <div className="page-head"><div><h1>Staf</h1><p className="muted">{staff.length} staf · {missing ? `${missing} belum ada akaun Google` : 'semua ada akaun Google'}</p></div></div>
-      <AdminTabs active="staf" />
+      <AdminTabs session={s} active="staf" />
       <div className="stack">
         <section className="card flush">
           <div className="card-head" style={{ padding: '16px 16px 0' }}>

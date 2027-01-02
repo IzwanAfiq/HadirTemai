@@ -13,6 +13,7 @@ Sistem kehadiran guru dan kakitangan SK Temai. Staf log masuk dengan **akaun Goo
 - **Tidak hadir:** tekan *Tidak hadir hari ini*, pilih sebab (CUTI TANPA REKOD, CUTI SAKIT, MC atau Sebab-sebab lain dengan penerangan) dan, jika mahu, isi Tempat dan Masa. Tidak perlu berada di sekolah. Boleh dibatalkan jika guru datang juga.
 - **Telegram (pilihan):** setiap laporan tidak hadir dihantar ke kumpulan Telegram. Sediakan di *Dashboard Admin → Tetapan → Notifikasi Telegram* (perlu `TELEGRAM_BOT_TOKEN` di Vercel).
 - **Admin** (ID dalam `ADMIN_IDS`): *Harian* (Hadir / Lewat / Tidak hadir / Tiada rekod / Leave early), *Bulanan* (jadual sebulan untuk semua staf dengan jumlah), *Individu* (laporan bulanan seorang staf dengan peratus hadir, boleh dicetak/PDF dan CSV), muat turun CSV harian atau bulanan, akaun Google setiap staf, lokasi/jarak/masa lewat/waktu pulang, muat naik senarai staf.
+- **Peranan:** *Admin* (`ADMIN_IDS`, kini 01 dan 16) boleh semua. *Moderator* (`MODERATOR_IDS`, kini 02 dan 18) boleh lihat dan muat turun laporan (Harian, Bulanan, Individu, CSV/PDF) tetapi tidak boleh buka Staf atau Tetapan. Perubahan peranan berkuat kuasa serta-merta.
 - **Profil:** maklumat akaun dan ringkasan kehadiran bulan ini.
 - **e-Relief:** guru yang melaporkan Tidak hadir ditanda secara automatik dalam aplikasi Relief Guru (langkah 2). Hanya nama dikongsi, melalui `/api/relief/absent` yang dilindungi `RELIEF_API_KEY` (nilai yang sama di kedua-dua projek Vercel).
 
