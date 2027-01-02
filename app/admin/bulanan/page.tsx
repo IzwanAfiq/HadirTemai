@@ -68,7 +68,7 @@ export default async function MonthPage({ searchParams }: { searchParams: Promis
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td className="sticky"><b style={{ fontWeight: 600, fontSize: 13, display: 'block', lineHeight: 1.3 }}>{r.name}</b><span className="muted tiny">ID {r.id}</span></td>
+                    <td className="sticky"><a href={`/admin/individu?staf=${r.id}&bulan=${month}`} style={{ color: 'inherit' }}><b style={{ fontWeight: 600, fontSize: 13, display: 'block', lineHeight: 1.3 }}>{r.name}</b></a><span className="muted tiny">ID {r.id}</span></td>
                     <td className="tot totc" style={{ color: 'var(--present)' }}>{r.totals.hadir}</td>
                     <td className="tot totc" style={{ color: 'var(--late)' }}>{r.totals.lewat}</td>
                     <td className="tot totc" style={{ color: 'var(--absent)' }}>{r.totals.tidakHadir}</td>

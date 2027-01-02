@@ -1,0 +1,6 @@
+'use client';
+import { Printer } from 'lucide-react';
+
+export default function PrintButton() {
+  return <button type="button" className="btn btn-outline btn-sm" onClick={() => window.print()}><Printer size={16} /> Cetak / PDF</button>;
+}

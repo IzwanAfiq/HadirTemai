@@ -124,3 +124,44 @@ export function weekRange(day: string) {
   d.setUTCDate(d.getUTCDate() + 4);
   return { mon, fri: d.toISOString().slice(0, 10) };
 }
+
+export type IndividualRow = {
+  day: string; weekday: number; status: Status | null; leftEarly: boolean;
+  inAt: Date | null; outAt: Date | null; inDistanceM: number | null; outDistanceM: number | null; note: string | null;
+};
+
+/** One staff member's month (YYYY-MM): every weekday up to today, plus any weekend day with a record. */
+export async function individualReport(staffId: string, month: string) {
+  const school = await getSchool();
+  const [staff] = await sql<{ id: string; name: string; category: string }[]>`SELECT id, name, category FROM staff WHERE id = ${staffId}`;
+  if (!staff) return null;
+  const [y, m] = month.split('-').map(Number);
+  const count = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const from = `${month}-01`, to = `${month}-${String(count).padStart(2, '0')}`;
+  const today = malaysiaDateTime().day;
+  const att = await sql<({ day: string; in_distance_m: number | null; out_distance_m: number | null } & Att)[]>`
+    SELECT to_char(day, 'YYYY-MM-DD') AS day, in_at, out_at, in_distance_m, out_distance_m,
+           absent_reason, absent_place, absent_time, out_early_reason, in_late
+    FROM attendance WHERE staff_id = ${staffId} AND day >= ${from}::date AND day <= ${to}::date`;
+  const byDay = new Map(att.map((a) => [a.day, a]));
+  const rows: IndividualRow[] = [];
+  const totals = { hari: 0, hadir: 0, lewat: 0, tidakHadir: 0, tiadaRekod: 0, leaveEarly: 0 };
+  for (let i = 1; i <= count; i++) {
+    const day = `${month}-${String(i).padStart(2, '0')}`;
+    const weekday = weekdayOf(day);
+    const a = byDay.get(day);
+    if (!a && (weekday > 5 || day > today)) continue;
+    const r = a ?? { ...EMPTY, in_distance_m: null, out_distance_m: null };
+    const status = !a && day === today ? null : statusOf(r, school.lateFrom); // today, nothing yet
+    const early = leftEarly(r);
+    if (status) {
+      totals.hari++;
+      if (status === 'HADIR') totals.hadir++; else if (status === 'LEWAT') totals.lewat++;
+      else if (status === 'TIDAK HADIR') totals.tidakHadir++; else totals.tiadaRekod++;
+    }
+    if (early) totals.leaveEarly++;
+    rows.push({ day, weekday, status, leftEarly: early, inAt: r.in_at, outAt: r.out_at, inDistanceM: r.in_distance_m, outDistanceM: r.out_distance_m, note: absenceNote(r) ?? r.out_early_reason });
+  }
+  const present = totals.hadir + totals.lewat;
+  return { staff, school, rows, totals, percent: totals.hari ? Math.round((present / totals.hari) * 100) : null };
+}

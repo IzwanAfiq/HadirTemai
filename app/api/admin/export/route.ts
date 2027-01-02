@@ -19,13 +19,14 @@ export async function GET(req: Request) {
     from = `${month}-01`;
     to = `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
   }
+  const staf = /^\d{1,3}$/.test(url.searchParams.get('staf') ?? '') ? url.searchParams.get('staf')! : null;
   const school = await getSchool();
   const rows = await sql<{ day: string; id: string; name: string; category: string; in_at: Date | null; out_at: Date | null; in_distance_m: number | null; out_distance_m: number | null; absent_reason: string | null; absent_place: string | null; absent_time: string | null; out_early_reason: string | null; in_late: boolean | null }[]>`
     SELECT to_char(d.day, 'YYYY-MM-DD') AS day, s.id, s.name, s.category, a.in_at, a.out_at, a.in_distance_m, a.out_distance_m, a.absent_reason, a.absent_place, a.absent_time, a.out_early_reason, a.in_late
     FROM generate_series(${from}::date, ${to}::date, '1 day') AS d(day)
     CROSS JOIN staff s
     LEFT JOIN attendance a ON a.staff_id = s.id AND a.day = d.day
-    WHERE s.active AND EXTRACT(ISODOW FROM d.day) < 6
+    WHERE s.active AND (${staf}::text IS NULL OR s.id = ${staf}) AND EXTRACT(ISODOW FROM d.day) < 6
     ORDER BY d.day, s.id`;
   const lines = [['Tarikh', 'ID', 'Nama', 'Kategori', 'Masuk', 'Keluar', 'Status', LEAVE_EARLY, 'Sebab', 'Tempat', 'Masa', 'Jarak masuk (m)', 'Jarak keluar (m)'].map(csv).join(',')];
   for (const r of rows) {
@@ -37,7 +38,8 @@ export async function GET(req: Request) {
       r.in_distance_m == null ? '' : Math.round(r.in_distance_m), r.out_distance_m == null ? '' : Math.round(r.out_distance_m),
     ].map(csv).join(','));
   }
-  const name = /^\d{4}-\d{2}$/.test(month) ? `kehadiran_${month}.csv` : `kehadiran_${from}_${to}.csv`;
+  const base = /^\d{4}-\d{2}$/.test(month) ? `kehadiran_${month}` : `kehadiran_${from}_${to}`;
+  const name = `${base}${staf ? `_ID${staf}` : ''}.csv`;
   return new Response('\uFEFF' + lines.join('\r\n'), {
     headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"` },
   });
